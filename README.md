@@ -1,0 +1,2 @@
+# magicfm
+Een nieuws opslagplaats
