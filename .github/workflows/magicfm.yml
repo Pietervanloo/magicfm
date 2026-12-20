@@ -1,0 +1,41 @@
+# Zet dit bestand in je GitHub-opslagplaats op het pad:  .github/workflows/magicfm.yml
+# Het haalt elke dag de laatste 4 dagen van Magic FM op en bewaart ze in de map data/.
+name: Magic FM ophalen
+
+on:
+  schedule:
+    - cron: '30 4 * * *'     # elke dag om 04:30 UTC (05:30 of 06:30 Belgische tijd)
+  workflow_dispatch:         # maakt de knop "Run workflow" mogelijk, ook vanaf je gsm
+    inputs:
+      dagen:
+        description: 'Aantal dagen terug (standaard 4, bijvoorbeeld 14 na een onderbreking)'
+        default: '4'
+
+permissions:
+  contents: write            # nodig om de nieuwe gegevens op te slaan
+
+concurrency:
+  group: magicfm
+  cancel-in-progress: false
+
+jobs:
+  ophalen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playlist van de laatste dagen ophalen
+        id: ophalen
+        run: python magicfm_cloud.py --dagen ${{ github.event.inputs.dagen || '4' }} --map data
+      - name: Gegevens opslaan
+        if: always()
+        run: |
+          git config user.name "magicfm-robot"
+          git config user.email "magicfm-robot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Magic FM gegevens $(date -u +%F)"
+          git pull --rebase --autostash || true
+          git push
