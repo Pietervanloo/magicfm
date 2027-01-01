@@ -3,9 +3,15 @@
  "bestanden": [
   {
    "naam": "plays_2026-12.csv",
-   "rijen": 4989,
+   "rijen": 5249,
    "eerste": "2026-12-17",
    "laatste": "2026-12-31"
+  },
+  {
+   "naam": "plays_2027-01.csv",
+   "rijen": 100,
+   "eerste": "2027-01-01",
+   "laatste": "2027-01-01"
   }
  ]
 }
